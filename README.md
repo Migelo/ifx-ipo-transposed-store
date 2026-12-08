@@ -12,6 +12,9 @@ Two failures of the Intel Fortran compiler `ifx` that need interprocedural optim
   wrong sum for `n = 4` and segfault for `n = 4096`; `-O3` alone is correct. The internal compiler error was not
   tried on an Intel host.
 
+The version tables were also reproduced in Docker on an AMD Ryzen 5 5500, where ifx 2026.2.1 was added.
+`docker/matrix.sh` reruns them; `docker/matrix.sh 2026.2.1` runs a single compiler.
+
 ## 1. Wrong code: a store lands at the transposed subscripts (`transposed_store.f90`)
 
 ```fortran
@@ -52,9 +55,14 @@ array. That explains the output for `n = 4`: the first sum reads back what was j
 | ifx 2024.2.0 20240602 | **fails** |
 | ifx 2025.2.1 20250806 | **fails** |
 | ifx 2025.3.0 20251010 | **fails** |
+| ifx 2026.2.1 20261118 | **fails** (`n = 4096`; `n = 4` prints correct sums, see below) |
 | gfortran 10.2.0, 13.2.0, 15.2.0 with `-O3 -flto` | correct |
 
 All of them are correct with `-O3` and no IPO.
+
+With 2026.2.1, `./store 4` happens to print the right sums, but the code is still wrong: `n = 8` and `64` print a wrong
+second sum, `n = 256` and `4096` segfault, and the disassembly still uses the transposed subscripts. The flag and
+source-change results below are the same with 2026.2.1, apart from that `n = 4` case.
 
 ### Flags (ifx 2025.3.0)
 
@@ -98,9 +106,9 @@ the circumstances in which it occurred in a Software Problem Report.
 | compiler | `-O3 -ipo -c` (each run twice) |
 |---|---|
 | ifx 2023.1.0, 2024.0.2, 2024.2.0 | compiles |
-| ifx 2025.2.1, 2025.3.0 | **internal compiler error** |
+| ifx 2025.2.1, 2025.3.0, 2026.2.1 | **internal compiler error** |
 
-With 2025.3.0, `-O2 -ipo` compiles.
+With 2025.3.0 and 2026.2.1, `-O2 -ipo` compiles.
 
 The file was reduced automatically from a larger program, and it is not meant to be run. The statement that
 brings the error out is `write (*, *) shape(x), shape(k)`, ahead of a loop of the form `k(ii, :) = ...` like the one
