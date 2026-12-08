@@ -7,13 +7,9 @@ Two failures of the Intel Fortran compiler `ifx` that need interprocedural optim
 
 - `ifx (IFX) 2025.3.0 20251010`
 - Red Hat Enterprise Linux 8.4, kernel 4.18.0-305.57.1.el8_4.x86_64, GNU ld 2.30
-- Compiled and run on an AMD EPYC 7502. The wrong code also reproduces on an Intel Xeon Gold 6248R (binaries
-  compiled on the AMD host): `-O3 -ipo`, `-O3 -ipo -xCORE-AVX512` and the `-ax` flags of the table below print a
+- `-O3 -ipo`, `-O3 -ipo -xCORE-AVX512` and the `-ax` flags of the table below print a
   wrong sum for `n = 4` and segfault for `n = 4096`; `-O3` alone is correct. The internal compiler error was not
   tried on an Intel host.
-
-The version tables were also reproduced in Docker on an AMD Ryzen 5 5500, where ifx 2026.2.1 was added.
-`docker/matrix.sh` reruns them; `docker/matrix.sh 2026.2.1` runs a single compiler.
 
 ## 1. Wrong code: a store lands at the transposed subscripts (`transposed_store.f90`)
 
